@@ -1,0 +1,92 @@
+<section class="page-container">
+  <div class="page-head">
+    <div>
+      <h1 class="page-head__title">Leave Requests</h1>
+      <p class="page-head__meta">
+        {{ pendingCount() }} request(s) waiting for review in the current session
+      </p>
+    </div>
+  </div>
+
+  <div class="surface-card toolbar-card">
+    <div class="status-tabs" role="tablist">
+      @for (tab of statusTabs; track tab) {
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.is-active]="activeStatus() === tab"
+          [attr.aria-selected]="activeStatus() === tab"
+          (click)="setStatusTab(tab)"
+        >
+          <span>{{ tab }}</span>
+          <span class="tab-count tabular-nums">{{ counts()[tab] }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="filter-controls">
+      <input
+        type="text"
+        class="form-control search-input"
+        placeholder="Search employee, group, or ID..."
+        [value]="keyword()"
+        (input)="onKeywordChange($event)"
+      />
+      <select
+        class="form-control type-select"
+        [value]="selectedType()"
+        (change)="onTypeChange($event)"
+      >
+        <option value="" [selected]="selectedType() === ''">All leave types</option>
+        @for (type of leaveTypes; track type) {
+          <option [value]="type" [selected]="type === selectedType()">{{ type }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="surface-card list-card">
+    @for (req of filteredRequests(); track req.id) {
+      <article class="request-row">
+        <div class="request-main">
+          <div class="request-top">
+            <span class="request-id tabular-nums">{{ req.id }}</span>
+            <span class="request-name">{{ req.employeeName }}</span>
+            <span class="request-group">{{ req.group }}</span>
+            <span class="status-badge" [class]="getStatusClass(req.status)">
+              {{ req.status }}
+            </span>
+          </div>
+
+          <div class="request-meta">
+            <span class="meta-strong">{{ req.type }}</span>
+            <span>&middot;</span>
+            <span class="tabular-nums">{{ formatDateRange(req) }}</span>
+            <span>&middot;</span>
+            <span class="tabular-nums">Submitted {{ req.submittedAt }}</span>
+          </div>
+
+          <p class="request-reason">{{ req.reason }}</p>
+        </div>
+
+        <div class="request-actions">
+          @if (req.status === 'Pending') {
+            <button type="button" class="btn btn-sm btn-approve" (click)="approve(req)">
+              Approve
+            </button>
+            <button type="button" class="btn btn-sm action-delete" (click)="reject(req)">
+              Reject
+            </button>
+          } @else {
+            <button type="button" class="btn btn-secondary btn-sm" (click)="resetToPending(req)">
+              Reopen
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <div class="empty-state">No leave requests match the selected filters.</div>
+    }
+  </div>
+</section>

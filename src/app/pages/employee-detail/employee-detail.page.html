@@ -1,0 +1,88 @@
+<section class="page-container">
+  <div class="breadcrumb">
+    <a routerLink="/employees" class="breadcrumb__link">Employees</a>
+    <span class="breadcrumb__sep">/</span>
+    <span>{{ employee()?.username ?? 'Detail' }}</span>
+  </div>
+
+  @if (employee(); as emp) {
+    <div class="surface-card detail-card">
+      <div class="profile-header">
+        <div class="profile-identity">
+          <div class="profile-avatar" aria-hidden="true">{{ getInitials(emp) }}</div>
+          <div>
+            <div class="profile-name-row">
+              <h1 class="profile-name">{{ getFullName(emp) }}</h1>
+              <span class="status-badge" [class]="getStatusModifier(emp.status)">
+                {{ emp.status }}
+              </span>
+            </div>
+            <p class="profile-meta">&#64;{{ emp.username }} &middot; {{ emp.group }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <dl class="detail-grid">
+          <div class="detail-field">
+            <dt>Username</dt>
+            <dd>&#64;{{ emp.username }}</dd>
+          </div>
+
+          <div class="detail-field">
+            <dt>Full Name</dt>
+            <dd>{{ emp.firstName }} {{ emp.lastName }}</dd>
+          </div>
+
+          <div class="detail-field">
+            <dt>Email Address</dt>
+            <dd>{{ emp.email }}</dd>
+          </div>
+
+          <div class="detail-field">
+            <dt>Birth Date</dt>
+            <dd class="tabular-nums">{{ formatDateTimeDisplay(emp.birthDate) }}</dd>
+          </div>
+
+          <div class="detail-field">
+            <dt>Group</dt>
+            <dd>{{ emp.group }}</dd>
+          </div>
+
+          <div class="detail-field">
+            <dt>Status</dt>
+            <dd>
+              <span class="status-badge" [class]="getStatusModifier(emp.status)">
+                {{ emp.status }}
+              </span>
+            </dd>
+          </div>
+
+          <div class="detail-field">
+            <dt>Basic Salary</dt>
+            <dd class="salary-value tabular-nums">{{ emp.basicSalary | rupiah }}</dd>
+          </div>
+
+          <div class="detail-field detail-field--full">
+            <dt>Description</dt>
+            <dd class="description-text">{{ emp.description }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="detail-footer">
+        <button type="button" class="btn btn-primary ok-btn" (click)="onOk()">
+          OK
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="surface-card not-found-card">
+      <h2>Employee not found</h2>
+      <p>The employee record you requested does not exist in the current directory.</p>
+      <button type="button" class="btn btn-primary" (click)="onOk()">
+        OK
+      </button>
+    </div>
+  }
+</section>

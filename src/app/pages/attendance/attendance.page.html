@@ -1,0 +1,205 @@
+<section class="page-container">
+  <div class="page-head">
+    <div>
+      <h1 class="page-head__title">Monthly Attendance</h1>
+      <p class="page-head__meta">
+        Attendance recap for {{ selectedMonthLabel() }} &middot; {{ summary().workingDays }} working days
+      </p>
+    </div>
+  </div>
+
+  <div class="summary-strip surface-card">
+    <div class="summary-item">
+      <span class="summary-item__label">Employees Shown</span>
+      <span class="summary-item__value tabular-nums">{{ filteredRecords().length }}</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-item__label">Avg. Attendance Rate</span>
+      <span class="summary-item__value tabular-nums">{{ summary().avgRate }}%</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-item__label">Total Late Days</span>
+      <span class="summary-item__value tabular-nums">{{ summary().totalLate }}</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-item__label">Total Absent Days</span>
+      <span class="summary-item__value tabular-nums">{{ summary().totalAbsent }}</span>
+    </div>
+  </div>
+
+  <div class="surface-card filters-card">
+    <div class="filters-grid">
+      <div>
+        <label class="filter-label" for="attendance-month">Month</label>
+        <select
+          id="attendance-month"
+          class="form-control"
+          [value]="selectedMonth()"
+          (change)="onMonthChange($event)"
+        >
+          @for (month of monthOptions; track month.key) {
+            <option [value]="month.key" [selected]="month.key === selectedMonth()">
+              {{ month.label }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label class="filter-label" for="attendance-keyword">Name or Username</label>
+        <input
+          id="attendance-keyword"
+          type="text"
+          class="form-control"
+          placeholder="Search employee..."
+          [value]="keyword()"
+          (input)="onKeywordChange($event)"
+        />
+      </div>
+
+      <div>
+        <label class="filter-label" for="attendance-group">Group</label>
+        <select
+          id="attendance-group"
+          class="form-control"
+          [value]="selectedGroup()"
+          (change)="onGroupChange($event)"
+        >
+          <option value="" [selected]="selectedGroup() === ''">All groups</option>
+          @for (group of groups; track group) {
+            <option [value]="group" [selected]="group === selectedGroup()">{{ group }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="surface-card table-card">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Group</th>
+            <th class="col-num">Present</th>
+            <th class="col-num">Late</th>
+            <th class="col-num">Leave</th>
+            <th class="col-num">Absent</th>
+            <th class="col-rate">Attendance Rate</th>
+            <th class="col-action"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (record of pagedRecords(); track record.employee.username) {
+            <tr
+              class="data-row"
+              [class.is-expanded]="expandedUsername() === record.employee.username"
+              (click)="toggleDailyLog(record)"
+            >
+              <td>
+                <div class="emp-cell">
+                  <span class="emp-avatar" aria-hidden="true">{{ getInitials(record.employee) }}</span>
+                  <div>
+                    <div class="emp-name">{{ getFullName(record.employee) }}</div>
+                    <div class="emp-username">&#64;{{ record.employee.username }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="group-tag">{{ record.employee.group }}</span></td>
+              <td class="col-num tabular-nums">{{ record.present }}</td>
+              <td class="col-num tabular-nums">{{ record.late }}</td>
+              <td class="col-num tabular-nums">{{ record.leave }}</td>
+              <td class="col-num tabular-nums">{{ record.absent }}</td>
+              <td class="col-rate">
+                <div class="rate-cell">
+                  <div class="rate-bar">
+                    <div class="rate-bar__fill" [style.width.%]="record.attendanceRate"></div>
+                  </div>
+                  <span class="tabular-nums rate-text">{{ record.attendanceRate }}%</span>
+                </div>
+              </td>
+              <td class="col-action">
+                <button type="button" class="btn btn-secondary btn-sm">
+                  {{ expandedUsername() === record.employee.username ? 'Hide log' : 'Daily log' }}
+                </button>
+              </td>
+            </tr>
+
+            @if (expandedUsername() === record.employee.username) {
+              <tr class="log-row">
+                <td colspan="8">
+                  <div class="daily-log">
+                    <div class="daily-log__head">
+                      <span>Daily breakdown &mdash; {{ selectedMonthLabel() }}</span>
+                      <div class="legend">
+                        <span class="legend-dot legend-dot--present">P Present</span>
+                        <span class="legend-dot legend-dot--late">L Late</span>
+                        <span class="legend-dot legend-dot--leave">LV Leave</span>
+                        <span class="legend-dot legend-dot--absent">A Absent</span>
+                      </div>
+                    </div>
+                    <div class="calendar-grid">
+                      @for (day of record.days; track day.day) {
+                        <div
+                          class="day-cell"
+                          [class]="getDayClass(day.status)"
+                          [title]="day.date + ' (' + day.weekday + ') — ' + day.status + (day.checkIn ? ' ' + day.checkIn + '–' + day.checkOut : '')"
+                        >
+                          <span class="day-cell__num tabular-nums">{{ day.day }}</span>
+                          <span class="day-cell__code">{{ getDayCode(day.status) }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="8" class="empty-cell">No attendance records match your filter.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination-bar">
+      <div class="pagination-left">
+        <label class="rows-label" for="att-page-size">Rows per page</label>
+        <select
+          id="att-page-size"
+          class="rows-select"
+          [value]="pageSize()"
+          (change)="onPageSizeChange($event)"
+        >
+          @for (size of pageSizeOptions; track size) {
+            <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+          }
+        </select>
+        <span class="range-text tabular-nums">
+          Showing {{ rangeSummary().start }}–{{ rangeSummary().end }} of {{ rangeSummary().total }}
+        </span>
+      </div>
+
+      <div class="pagination-controls">
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="page() <= 1"
+          (click)="goToPage(page() - 1)"
+        >
+          Prev
+        </button>
+        <span class="page-status tabular-nums">Page {{ page() }} of {{ totalPages() }}</span>
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="page() >= totalPages()"
+          (click)="goToPage(page() + 1)"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

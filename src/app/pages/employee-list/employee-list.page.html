@@ -1,0 +1,295 @@
+<section class="page-container">
+  <div class="page-head">
+    <div>
+      <h1 class="page-head__title">Employees</h1>
+      <p class="page-head__meta">
+        {{ totalCount() }} total records in directory
+      </p>
+    </div>
+
+    <a routerLink="/employees/add" class="btn btn-primary">
+      + Add Employee
+    </a>
+  </div>
+
+  <div class="surface-card filters-card">
+    <div class="filters-grid">
+      <div class="filter-item">
+        <label class="filter-label" for="filter-keyword">Name or Username</label>
+        <input
+          id="filter-keyword"
+          type="text"
+          class="form-control"
+          placeholder="Search name or username..."
+          [value]="state().filter.keyword"
+          (input)="onKeywordChange($event)"
+        />
+      </div>
+
+      <div class="filter-item">
+        <label class="filter-label" for="filter-email">Email</label>
+        <input
+          id="filter-email"
+          type="text"
+          class="form-control"
+          placeholder="Search email..."
+          [value]="state().filter.email"
+          (input)="onEmailChange($event)"
+        />
+      </div>
+
+      <div class="filter-item">
+        <label class="filter-label" for="filter-group">Group</label>
+        <select
+          id="filter-group"
+          class="form-control"
+          [value]="state().filter.group"
+          (change)="onGroupChange($event)"
+        >
+          <option value="" [selected]="state().filter.group === ''">All groups</option>
+          @for (group of groups; track group) {
+            <option [value]="group" [selected]="group === state().filter.group">{{ group }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <label class="filter-label" for="filter-status">Status</label>
+        <select
+          id="filter-status"
+          class="form-control"
+          [value]="state().filter.status"
+          (change)="onStatusChange($event)"
+        >
+          <option value="" [selected]="state().filter.status === ''">All statuses</option>
+          @for (status of statuses; track status) {
+            <option [value]="status" [selected]="status === state().filter.status">{{ status }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (hasActiveFilters()) {
+      <div class="filters-footer">
+        <span class="filters-note">
+          Showing records matching all {{ activeFilterCount() }} active filter(s) (AND)
+        </span>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="resetFilters()">
+          Reset filters
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="surface-card table-card">
+    <div class="desktop-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>
+              <button
+                type="button"
+                class="sort-btn"
+                [class.is-active]="state().sort.field === 'firstName'"
+                (click)="toggleSort('firstName')"
+              >
+                Employee <span class="sort-icon">{{ getSortIndicator('firstName') }}</span>
+              </button>
+            </th>
+            <th>
+              <button
+                type="button"
+                class="sort-btn"
+                [class.is-active]="state().sort.field === 'email'"
+                (click)="toggleSort('email')"
+              >
+                Email <span class="sort-icon">{{ getSortIndicator('email') }}</span>
+              </button>
+            </th>
+            <th>
+              <button
+                type="button"
+                class="sort-btn"
+                [class.is-active]="state().sort.field === 'group'"
+                (click)="toggleSort('group')"
+              >
+                Group <span class="sort-icon">{{ getSortIndicator('group') }}</span>
+              </button>
+            </th>
+            <th class="col-right">
+              <button
+                type="button"
+                class="sort-btn sort-btn--right"
+                [class.is-active]="state().sort.field === 'basicSalary'"
+                (click)="toggleSort('basicSalary')"
+              >
+                Basic Salary <span class="sort-icon">{{ getSortIndicator('basicSalary') }}</span>
+              </button>
+            </th>
+            <th>
+              <button
+                type="button"
+                class="sort-btn"
+                [class.is-active]="state().sort.field === 'status'"
+                (click)="toggleSort('status')"
+              >
+                Status <span class="sort-icon">{{ getSortIndicator('status') }}</span>
+              </button>
+            </th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (employee of pagedEmployees(); track employee.username) {
+            <tr class="data-row" (click)="openDetail(employee)">
+              <td>
+                <div class="emp-cell">
+                  <span class="emp-avatar" aria-hidden="true">{{ getInitials(employee) }}</span>
+                  <div>
+                    <div class="emp-name">{{ getFullName(employee) }}</div>
+                    <div class="emp-username">&#64;{{ employee.username }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="cell-muted">{{ employee.email }}</td>
+              <td><span class="group-tag">{{ employee.group }}</span></td>
+              <td class="col-right tabular-nums cell-salary">{{ employee.basicSalary | rupiah }}</td>
+              <td>
+                <span class="status-badge" [class]="getStatusModifier(employee.status)">
+                  {{ employee.status }}
+                </span>
+              </td>
+              <td class="col-actions">
+                <div class="action-group">
+                  <button
+                    type="button"
+                    class="btn btn-sm action-edit"
+                    (click)="onEditClick($event, employee)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm action-delete"
+                    (click)="onDeleteClick($event, employee)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-cell">
+                No employees match the current search filters.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mobile-list">
+      @for (employee of pagedEmployees(); track employee.username) {
+        <article class="mobile-item" (click)="openDetail(employee)">
+          <div class="mobile-item__top">
+            <div class="emp-cell">
+              <span class="emp-avatar" aria-hidden="true">{{ getInitials(employee) }}</span>
+              <div>
+                <div class="emp-name">{{ getFullName(employee) }}</div>
+                <div class="emp-username">&#64;{{ employee.username }}</div>
+              </div>
+            </div>
+            <span class="status-badge" [class]="getStatusModifier(employee.status)">
+              {{ employee.status }}
+            </span>
+          </div>
+
+          <div class="mobile-item__details">
+            <div><span class="mobile-label">Email</span> {{ employee.email }}</div>
+            <div><span class="mobile-label">Group</span> {{ employee.group }}</div>
+            <div class="tabular-nums">
+              <span class="mobile-label">Salary</span> {{ employee.basicSalary | rupiah }}
+            </div>
+          </div>
+
+          <div class="mobile-item__actions">
+            <button
+              type="button"
+              class="btn btn-sm action-edit"
+              (click)="onEditClick($event, employee)"
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm action-delete"
+              (click)="onDeleteClick($event, employee)"
+            >
+              Delete
+            </button>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-cell">
+          No employees match the current search filters.
+        </div>
+      }
+    </div>
+
+    <div class="pagination-bar">
+      <div class="pagination-left">
+        <label class="rows-label" for="page-size">Rows per page</label>
+        <select
+          id="page-size"
+          class="rows-select"
+          [value]="state().pageSize"
+          (change)="onPageSizeChange($event)"
+        >
+          @for (size of pageSizeOptions; track size) {
+            <option [value]="size" [selected]="size === state().pageSize">{{ size }}</option>
+          }
+        </select>
+
+        <span class="range-text tabular-nums">
+          Showing {{ rangeSummary().start }}–{{ rangeSummary().end }} of {{ rangeSummary().total }}
+        </span>
+      </div>
+
+      <div class="pagination-controls" role="navigation" aria-label="Pagination">
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="state().page <= 1"
+          (click)="goToPage(state().page - 1)"
+        >
+          Prev
+        </button>
+
+        @for (item of visiblePages(); track $index) {
+          @if (item === 'ellipsis') {
+            <span class="page-ellipsis">&hellip;</span>
+          } @else {
+            <button
+              type="button"
+              class="page-btn tabular-nums"
+              [class.is-current]="item === state().page"
+              (click)="goToPage(item)"
+            >
+              {{ item }}
+            </button>
+          }
+        }
+
+        <button
+          type="button"
+          class="page-btn"
+          [disabled]="state().page >= totalPages()"
+          (click)="goToPage(state().page + 1)"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

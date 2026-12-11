@@ -1,0 +1,197 @@
+<section class="page-container">
+  <div class="breadcrumb">
+    <a routerLink="/employees" class="breadcrumb__link">Employees</a>
+    <span class="breadcrumb__sep">/</span>
+    <span>Add Employee</span>
+  </div>
+
+  <div class="page-head">
+    <h1 class="page-head__title">Add Employee</h1>
+    <p class="page-head__subtitle">
+      Fill in all required fields below to register a new employee record.
+    </p>
+  </div>
+
+  <form class="surface-card form-card" [formGroup]="form" (ngSubmit)="onSave()" novalidate>
+    <div class="form-section">
+      <h2 class="form-section__title">Account &amp; Personal Information</h2>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="field-label" for="username">
+            Username <span class="required-mark">*</span>
+          </label>
+          <input
+            id="username"
+            type="text"
+            class="form-control"
+            formControlName="username"
+            placeholder="e.g. budi.santoso"
+            [class.is-invalid]="!!getError('username', 'Username')"
+          />
+          @if (getError('username', 'Username'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="email">
+            Email <span class="required-mark">*</span>
+          </label>
+          <input
+            id="email"
+            type="email"
+            class="form-control"
+            formControlName="email"
+            placeholder="name@peopledesk.co.id"
+            [class.is-invalid]="!!getError('email', 'Email')"
+          />
+          @if (getError('email', 'Email'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="firstName">
+            First Name <span class="required-mark">*</span>
+          </label>
+          <input
+            id="firstName"
+            type="text"
+            class="form-control"
+            formControlName="firstName"
+            placeholder="Enter first name"
+            [class.is-invalid]="!!getError('firstName', 'First name')"
+          />
+          @if (getError('firstName', 'First name'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="lastName">
+            Last Name <span class="required-mark">*</span>
+          </label>
+          <input
+            id="lastName"
+            type="text"
+            class="form-control"
+            formControlName="lastName"
+            placeholder="Enter last name"
+            [class.is-invalid]="!!getError('lastName', 'Last name')"
+          />
+          @if (getError('lastName', 'Last name'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="birthDate">
+            Birth Date &amp; Time <span class="required-mark">*</span>
+          </label>
+          <input
+            id="birthDate"
+            type="datetime-local"
+            class="form-control"
+            formControlName="birthDate"
+            [max]="maxBirthDate"
+            [class.is-invalid]="!!getError('birthDate', 'Birth date')"
+          />
+          @if (getError('birthDate', 'Birth date'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="form-section__title">Employment &amp; Compensation</h2>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="field-label" for="group-select">
+            Group <span class="required-mark">*</span>
+          </label>
+          <app-searchable-select
+            inputId="group-select"
+            formControlName="group"
+            [options]="groups"
+            placeholder="Select a group"
+            searchPlaceholder="Search group..."
+            [invalid]="!!getError('group', 'Group')"
+          />
+          @if (getError('group', 'Group'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="status">
+            Status <span class="required-mark">*</span>
+          </label>
+          <select
+            id="status"
+            class="form-control"
+            formControlName="status"
+            [class.is-invalid]="!!getError('status', 'Status')"
+          >
+            <option value="">Select status</option>
+            @for (status of statuses; track status) {
+              <option [value]="status">{{ status }}</option>
+            }
+          </select>
+          @if (getError('status', 'Status'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="field-label" for="basicSalary">
+            Basic Salary (IDR) <span class="required-mark">*</span>
+          </label>
+          <input
+            id="basicSalary"
+            type="text"
+            inputmode="decimal"
+            class="form-control tabular-nums"
+            formControlName="basicSalary"
+            placeholder="e.g. 12500000"
+            [class.is-invalid]="!!getError('basicSalary', 'Basic salary')"
+          />
+          @if (getError('basicSalary', 'Basic salary'); as error) {
+            <div class="field-error">{{ error }}</div>
+          } @else if (hasValidSalaryPreview()) {
+            <div class="field-hint tabular-nums">
+              Formatted: {{ form.controls.basicSalary.value | rupiah }}
+            </div>
+          }
+        </div>
+
+        <div class="form-group form-group--full">
+          <label class="field-label" for="description">
+            Description <span class="required-mark">*</span>
+          </label>
+          <textarea
+            id="description"
+            class="form-control"
+            formControlName="description"
+            placeholder="Brief notes on role responsibilities or team placement..."
+            [class.is-invalid]="!!getError('description', 'Description')"
+          ></textarea>
+          @if (getError('description', 'Description'); as error) {
+            <div class="field-error">{{ error }}</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-primary">
+        Save
+      </button>
+    </div>
+  </form>
+</section>

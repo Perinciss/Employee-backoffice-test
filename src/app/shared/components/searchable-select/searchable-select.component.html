@@ -1,0 +1,64 @@
+<div class="select-wrapper">
+  <button
+    type="button"
+    class="select-trigger form-control"
+    [id]="inputId()"
+    [class.is-invalid]="invalid()"
+    [class.is-open]="isOpen()"
+    [disabled]="isDisabled()"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="listbox"
+    (click)="toggle()"
+  >
+    <span [class.select-trigger__placeholder]="!selectedValue()">
+      {{ selectedValue() || placeholder() }}
+    </span>
+    <span class="select-trigger__caret" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <path
+          d="M4 6L8 10L12 6"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </span>
+  </button>
+
+  @if (isOpen()) {
+    <div class="select-panel" role="listbox">
+      <div class="select-search">
+        <input
+          #searchInput
+          type="text"
+          class="select-search__input"
+          [placeholder]="searchPlaceholder()"
+          [value]="searchTerm()"
+          (input)="onSearchInput($event)"
+          (click)="$event.stopPropagation()"
+        />
+      </div>
+
+      <div class="select-options">
+        @for (option of filteredOptions(); track option) {
+          <button
+            type="button"
+            class="select-option"
+            role="option"
+            [class.select-option--selected]="option === selectedValue()"
+            [attr.aria-selected]="option === selectedValue()"
+            (click)="selectOption(option)"
+          >
+            <span>{{ option }}</span>
+            @if (option === selectedValue()) {
+              <span class="select-option__check" aria-hidden="true">&#10003;</span>
+            }
+          </button>
+        } @empty {
+          <div class="select-empty">No matching group found.</div>
+        }
+      </div>
+    </div>
+  }
+</div>

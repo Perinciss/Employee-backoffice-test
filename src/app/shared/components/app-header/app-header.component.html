@@ -1,0 +1,50 @@
+<header class="topbar">
+  <div class="topbar__inner">
+    <div class="topbar__left">
+      <a class="brand" routerLink="/employees">
+        <span class="brand__mark" aria-hidden="true">PD</span>
+        <span class="brand__name">{{ appName }}</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <a
+          class="nav__link"
+          routerLink="/employees"
+          routerLinkActive="nav__link--active"
+          [routerLinkActiveOptions]="{ exact: false }"
+        >
+          Employees
+        </a>
+        <a
+          class="nav__link"
+          routerLink="/attendance"
+          routerLinkActive="nav__link--active"
+        >
+          Attendance
+        </a>
+        <a
+          class="nav__link"
+          routerLink="/leave-requests"
+          routerLinkActive="nav__link--active"
+        >
+          <span>Leave Requests</span>
+          @if (pendingLeaves() > 0) {
+            <span class="nav__badge tabular-nums">{{ pendingLeaves() }}</span>
+          }
+        </a>
+      </nav>
+    </div>
+
+    @if (currentUser(); as user) {
+      <div class="topbar__right">
+        <div class="user-meta">
+          <span class="user-meta__name">{{ user.displayName }}</span>
+          <span class="user-meta__role">{{ user.role }}</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="signOut()">
+          Sign out
+        </button>
+      </div>
+    }
+  </div>
+</header>
